@@ -13,7 +13,9 @@ import type {
   StrikesSimulationResponse,
 } from '@/types/api'
 
-const API_BASE = '/api'
+// Em produção (Render Static Site), defina VITE_API_BASE_URL com a URL pública do
+// backend (ex.: https://covered-call-api.onrender.com). Localmente usa o proxy do Vite.
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {

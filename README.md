@@ -56,11 +56,11 @@ venda_opcoes/
 2. **Instalar dependências (se necessário)**
    ```powershell
    cd venda_opcoes_backEnd
-   python -m venv .venv
+   py -3.12 -m venv .venv        # ou: python -m venv .venv
    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
    cd ..\venda_opcoes_frontEnd
-   npm install
+   yarn install                  # ou: npm install
    ```
 
 3. **Iniciar ambos os servidores**
@@ -70,6 +70,11 @@ venda_opcoes/
    Ou separadamente:
    - Backend: `.\start-backend.ps1` → http://localhost:8000 | Swagger: http://localhost:8000/docs
    - Frontend: `.\start-frontend.ps1` → http://localhost:5173
+
+   > Os scripts **não instalam** Python, Node, Yarn nem dependências automaticamente.
+   > Eles detectam o interpretador Python (` .venv` → `py -3.12` → `py -3` → `python`)
+   > e verificam `node_modules\.bin\vite.cmd`; se algo faltar, exibem os comandos
+   > manuais de instalação.
 
 4. **Rodar testes automatizados do motor quantitativo e API**
    ```powershell
@@ -133,3 +138,21 @@ onde $\hat{p}_i$ é a probabilidade prevista na **data de entrada** (sem *look-a
 - **Cadeia real de opções B3:** a B3 não oferece API REST gratuita oficial para pessoa física; para histórico realista de backtesting, recomenda-se importar os arquivos anuais **COTAHIST** da B3 ou configurar token na `brapi.dev`.
 - **Impostos (IR):** cálculo simplificado com alíquota configurável. Operações de opções no Brasil têm regras próprias de apuração, IRRF e compensação de prejuízos — valide sempre com contador ou nota de corretagem.
 - **Exercício antecipado:** avalia opções Americanas próximas de datas ex-dividendo via comparação entre valor extrínseco e provento esperado; não utiliza árvore binomial/finite-differences para prêmio americano completo.
+
+---
+
+## 6. Deploy no Render (produção)
+
+O repositório está preparado para deploy no [Render](https://render.com) via Blueprint
+(`render.yaml` na raiz) com dois serviços: backend FastAPI (`venda_opcoes_backEnd`) e
+frontend Vite como Static Site (`venda_opcoes_frontEnd`).
+
+- **Build Command (backend):** `pip install -r requirements.txt`
+- **Start Command (backend):** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Build Command (frontend):** `yarn install --frozen-lockfile && yarn build`
+- **Publish (frontend):** `dist`
+
+Variáveis de ambiente necessárias: `BRAPI_TOKEN`, `CORS_ORIGINS` e `VITE_API_BASE_URL`
+(além de `DATABASE_PATH` se usar disco persistente para o SQLite).
+
+Detalhes completos em [`DEPLOY.md`](DEPLOY.md).

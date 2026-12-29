@@ -1,0 +1,44 @@
+# Render Blueprint para o monorepo venda_opcoes.
+# Define dois serviços: backend FastAPI (Python) e frontend Vite (Static Site).
+#
+# Observações:
+# - BRAPI_TOKEN, CORS_ORIGINS e VITE_API_BASE_URL ficam com `sync: false`:
+#   configure os valores no Dashboard do Render antes do primeiro deploy.
+# - O banco SQLite usa o caminho padrão (../data/market.db), efêmero no plano
+#   free. Para persistência, anexe um disco (plano pago) e defina
+#   DATABASE_PATH=/var/data/market.db (veja DEPLOY.md).
+
+services:
+  # ------------------------------------------------------------------
+  # Backend — API FastAPI
+  # ------------------------------------------------------------------
+  - type: web
+    name: covered-call-api
+    runtime: python
+    rootDir: venda_opcoes_backEnd
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: BRAPI_TOKEN
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+        # Exemplo: https://covered-call-ui.onrender.com
+
+  # ------------------------------------------------------------------
+  # Frontend — Vite Static Site
+  # ------------------------------------------------------------------
+  - type: web
+    name: covered-call-ui
+    runtime: static
+    rootDir: venda_opcoes_frontEnd
+    buildCommand: yarn install --frozen-lockfile && yarn build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
+        # Exemplo: https://covered-call-api.onrender.com
